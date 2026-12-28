@@ -14,5 +14,15 @@ class JobTracker:
         self.connection.commit()
 
 
+    def add(self, company, role):
+        self.connection.execute(
+            "INSERT INTO jobs (company, role) VALUES (?, ?)",
+            (company, role),
+        )
+        self.connection.commit()
+
 tracker = JobTracker()
-print("Database ready")
+company = input("Company: ")
+role = input("Role: ")
+tracker.add(company, role)
+print("Job saved")
