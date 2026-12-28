@@ -20,9 +20,15 @@ class JobTracker:
             (company, role),
         )
         self.connection.commit()
+    def show(self):
+        rows = self.connection.execute("SELECT id, company, role FROM jobs")
+        for row in rows:
+            print(row[0], row[1], row[2])
 
 tracker = JobTracker()
 company = input("Company: ")
 role = input("Role: ")
 tracker.add(company, role)
 print("Job saved")
+
+tracker.show()
