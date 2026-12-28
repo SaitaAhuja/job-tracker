@@ -26,9 +26,19 @@ class JobTracker:
             print(row[0], row[1], row[2])
 
 tracker = JobTracker()
-company = input("Company: ")
-role = input("Role: ")
-tracker.add(company, role)
-print("Job saved")
 
-tracker.show()
+while True:
+    print("\n1. Add job  2. Show jobs  3. Quit")
+    choice = input("Choose: ")
+
+    if choice == "1":
+        company = input("Company: ")
+        role = input("Role: ")
+        tracker.add(company, role)
+        print("Job saved")
+    elif choice == "2":
+        tracker.show()
+    elif choice == "3":
+        break
+    else:
+        print("Please choose 1, 2 or 3")
