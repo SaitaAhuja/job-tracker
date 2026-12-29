@@ -7,7 +7,7 @@ from roasts import get_reminder
 
 class JobTracker:
     def __init__(self, db_file="jobs.db"):
-        self.connection = sqlite3.connect(db_file)
+        self.connection = sqlite3.connect(db_file, check_same_thread=False)
         self.connection.execute("""
             CREATE TABLE IF NOT EXISTS jobs (
                 id INTEGER PRIMARY KEY,
@@ -27,6 +27,13 @@ class JobTracker:
             (company, role, link, deadline),
         )
         self.connection.commit()
+
+    def get_all(self):
+        cursor = self.connection.execute(
+            "SELECT id, company, link, deadline, status, remind_every FROM jobs"
+        )
+        names = [column[0] for column in cursor.description]
+        return [dict(zip(names, row)) for row in cursor]
 
     def show(self):
         rows = self.connection.execute(
@@ -86,37 +93,47 @@ def save_post(tracker, text):
     tracker.add(title, "post", link, deadline)
     print("Saved ✨")
 
+if __name__ == "__main__":
+    tracker = JobTracker()
 
-tracker = JobTracker()
+    while True:
+        print("\n1. Add  2. Show  3. Applied  4. Roast me  5. Quit  6. Paste  7. Timer  8. Screenshot")
+        choice = input("Choose: ")
 
-while True:
-    print("\n1. Add  2. Show  3. Applied  4. Roast me  5. Quit  6. Paste  7. Timer  8. Screenshot")
-    choice = input("Choose: ")
-
-    if choice == "1":
-        company = input("Company: ")
-        role = input("Role: ")
-        link = input("Link: ")
-        deadline = input("Deadline (YYYY-MM-DD): ")
-        tracker.add(company, role, link, deadline)
-        print("Job saved")
-    elif choice == "2":
-        tracker.show()
-    elif choice == "3":
-        job_id = input("Job id: ")
-        tracker.mark_applied(job_id)
-        print("Slay, applied 💅")
-    elif choice == "4":
-        tracker.remind()
-    elif choice == "5":
-        break
-    elif choice == "6":
-        save_post(tracker, read_post())
-    elif choice == "8":
-        path = input("Picture ka naam (e.g. test.png): ").strip().strip('"')
-        try:
-            text = read_image(path)
-            print(text)
-            save_post(tracker, text)
-        except OSError as error:
-            print(f"Picture nahi khuli: {error}")
+        if choice == "1":
+            company = input("Company: ")
+            role = input("Role: ")
+            link = input("Link: ")
+            deadline = input("Deadline (YYYY-MM-DD): ")
+            tracker.add(company, role, link, deadline)
+            print("Job saved")
+        elif choice == "2":
+            tracker.show()
+        elif choice == "3":
+            job_id = input("Job id: ")
+            tracker.mark_applied(job_id)
+            print("Slay, applied 💅")
+        elif choice == "4":
+            tracker.remind()
+        elif choice == "5":
+            break
+        elif choice == "6":
+            save_post(tracker, read_post())
+        elif choice == "7":
+            job_id = input("Job id: ")
+            days = input("Remind every how many days? ")
+            if days.isdecimal() and int(days) > 0:
+                tracker.set_timer(job_id, int(days))
+                print("Timer updated ⏰")
+            else:
+                print("Enter a number, 1 or more")
+        elif choice == "8":
+            path = input("Picture ka naam (e.g. test.png): ").strip().strip('"')
+            try:
+                text = read_image(path)
+                print(text)
+                save_post(tracker, text)
+            except OSError as error:
+                print(f"Picture nahi khuli: {error}")
+        else:
+            print("Please choose 1 to 8")

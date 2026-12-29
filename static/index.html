@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Apply On Time</title>
+  <style>
+    body { font-family: system-ui; background: #fff0f6; max-width: 500px; margin: auto; padding: 16px; }
+    input, button { width: 100%; box-sizing: border-box; padding: 12px; margin: 5px 0; border-radius: 12px; border: 2px solid #222; font-size: 16px; }
+    button { background: #ff4fa3; font-weight: bold; }
+    li { background: white; border: 2px solid #222; border-radius: 12px; padding: 12px; margin: 8px 0; list-style: none; }
+    ul { padding: 0; }
+  </style>
+</head>
+<body>
+  <h1>Apply On Time ⏰</h1>
+  <p>Saved ≠ applied, bestie 🙃</p>
+
+  <input id="title" placeholder="Kya save karna hai?">
+  <input id="link" placeholder="Link (optional)">
+  <input id="deadline" type="date">
+  <button onclick="save()">Save ✨</button>
+
+  <ul id="list"></ul>
+
+  <script>
+    async function load() {
+      const response = await fetch("/jobs");
+      const jobs = await response.json();
+      const list = document.getElementById("list");
+      list.textContent = "";
+
+      for (const job of jobs) {
+        const item = document.createElement("li");
+        item.textContent = job.company + " | " + (job.deadline || "no deadline") + " | " + job.status;
+        list.appendChild(item);
+      }
+    }
+
+    async function save() {
+      const title = document.getElementById("title");
+      if (title.value.trim() === "") {
+        alert("Title toh likho 😭");
+        return;
+      }
+
+      await fetch("/jobs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: title.value,
+          link: document.getElementById("link").value,
+          deadline: document.getElementById("deadline").value || null
+        })
+      });
+
+      title.value = "";
+      load();
+    }
+
+    load();
+  </script>
+</body>
+</html>
