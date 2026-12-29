@@ -1,5 +1,5 @@
 from datetime import date
-
+from fastapi.responses import FileResponse
 from fastapi import FastAPI
 from pydantic import BaseModel
 
@@ -14,6 +14,9 @@ class NewPost(BaseModel):
     link: str = ""
     deadline: date | None = None
 
+@app.get("/")
+def home():
+    return FileResponse("static/index.html")
 
 @app.get("/jobs")
 def list_jobs():
