@@ -4,6 +4,11 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 from roasts import get_reminder
 from database import JobTracker
+from fastapi import HTTPException, UploadFile
+import re
+
+from deadline import find_deadline
+from ocr import read_image
 
 app = FastAPI()
 tracker = JobTracker()
@@ -48,3 +53,25 @@ def add_job(post: NewPost):
 def apply_job(job_id: int):
     tracker.mark_applied(job_id)
     return {"message": "Slay 💅"}
+def guess_title(text):
+    for line in text.splitlines():
+        line = re.sub(r"\[.*?\]", "", line).strip(" .|-")
+        if sum(letter.isalpha() for letter in line) >= 5:
+            return line[:60]
+    return ""
+class PostText(BaseModel):
+    text: str
+
+
+@app.post("/read-text")
+def read_text(post: PostText):
+     return {"title": guess_title(post.text), "deadline": find_deadline(post.text)}
+
+
+@app.post("/read-image")
+def read_picture(file: UploadFile):
+    try:
+        text = read_image(file.file)
+    except OSError:
+        raise HTTPException(400, "Picture nahi khuli")
+    return {"title": guess_title(text), "deadline": find_deadline(text)}
