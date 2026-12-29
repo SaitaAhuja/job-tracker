@@ -19,7 +19,9 @@
 <body>
   <h1>Apply On Time ⏰</h1>
   <p>Saved ≠ applied, bestie 🙃</p>
-
+  <textarea id="post" rows="4" style="width:100%" placeholder="Post yahan paste karo"></textarea>
+  <input id="picture" type="file" accept="image/*">
+  <div id="status"></div>
   <input id="title" placeholder="Kya save karna hai?">
   <input id="link" placeholder="Link (optional)">
   <input id="deadline" type="date">
@@ -73,7 +75,34 @@
       title.value = "";
       load();
     }
+    async function detect(url, options) {
+      const status = document.getElementById("status");
+      status.textContent = "Parh rahi hoon... 👀";
+      document.getElementById("deadline").value = "";
+      const response = await fetch(url, options);
+      if (!response.ok) {
+        status.textContent = "Nahi parh saki 😭";
+        return;
+      }
+      const data = await response.json();
+      document.getElementById("title").value = data.title;
+      document.getElementById("deadline").value = data.deadline || "";
+      status.textContent = data.deadline ? "Date mil gayi, check kar lo ✅" : "Date nahi mili, khud daal do";
+    }
 
+    document.getElementById("post").onchange = (event) => {
+      detect("/read-text", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: event.target.value })
+      });
+    };
+
+    document.getElementById("picture").onchange = (event) => {
+      const form = new FormData();
+      form.append("file", event.target.files[0]);
+      detect("/read-image", { method: "POST", body: form });
+    };
     load();
   </script>
 </body>
