@@ -24,5 +24,3 @@ def get_reminder(company, days_left):
         ]
     return random.choice(lines)
 
-
-print(get_reminder("Google", 1))
