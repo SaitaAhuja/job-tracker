@@ -1,6 +1,6 @@
 import sqlite3
 from datetime import date
-
+from ocr import read_image
 from deadline import find_deadline
 from roasts import get_reminder
 
@@ -73,11 +73,24 @@ def read_post():
         lines.append(line)
     return "\n".join(lines)
 
+def save_post(tracker, text):
+    deadline = find_deadline(text)
+    if deadline:
+        answer = input(f"Deadline {deadline}. Correct? (y/n): ")
+        if answer.lower() != "y":
+            deadline = None
+    if deadline is None:
+        deadline = input("Deadline YYYY-MM-DD (Enter to skip): ")
+    title = input("Short title: ")
+    link = input("Link (Enter to skip): ")
+    tracker.add(title, "post", link, deadline)
+    print("Saved ✨")
+
 
 tracker = JobTracker()
 
 while True:
-    print("\n1. Add  2. Show  3. Applied  4. Roast me  5. Quit  6. Paste  7. Timer")
+    print("\n1. Add  2. Show  3. Applied  4. Roast me  5. Quit  6. Paste  7. Timer  8. Screenshot")
     choice = input("Choose: ")
 
     if choice == "1":
@@ -98,23 +111,12 @@ while True:
     elif choice == "5":
         break
     elif choice == "6":
-        text = read_post()
-        deadline = find_deadline(text)
-        if deadline:
-            answer = input(f"Deadline {deadline}. Correct? (y/n): ")
-            if answer.lower() != "y":
-                deadline = None
-        if deadline is None:
-            deadline = input("Deadline YYYY-MM-DD (Enter to skip): ")
-        title = input("Short title: ")
-        link = input("Link (Enter to skip): ")
-        tracker.add(title, "post", link, deadline)
-        print("Saved ✨")
-    elif choice == "7":
-        job_id = input("Job id: ")
-        days = input("Remind every how many days? ")
-        if days.isdecimal() and int(days) > 0:
-            tracker.set_timer(job_id, int(days))
-            print("Timer updated ⏰")
-        else:
-            print("Enter a number, 1 or more")
+        save_post(tracker, read_post())
+    elif choice == "8":
+        path = input("Picture ka naam (e.g. test.png): ").strip().strip('"')
+        try:
+            text = read_image(path)
+            print(text)
+            save_post(tracker, text)
+        except OSError as error:
+            print(f"Picture nahi khuli: {error}")
