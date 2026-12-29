@@ -10,7 +10,8 @@ class JobTracker:
                 company TEXT NOT NULL,
                 role TEXT NOT NULL,
                 link TEXT,
-                deadline TEXT
+                deadline TEXT,
+                status TEXT DEFAULT 'saved'
             )
         """)
         self.connection.commit()
@@ -25,15 +26,22 @@ class JobTracker:
 
     def show(self):
         rows = self.connection.execute(
-            "SELECT id, company, role, link, deadline FROM jobs"
+            "SELECT id, company, role, link, deadline, status FROM jobs"
         )
         for row in rows:
-            print(row[0], row[1], row[2], row[3], row[4])
+            print(row[0], row[1], row[2], row[3], row[4], row[5])
+
+    def mark_applied(self, job_id):
+        self.connection.execute(
+            "UPDATE jobs SET status = 'applied' WHERE id = ?",
+            (job_id,),
+        )
+        self.connection.commit()
 
 tracker = JobTracker()
 
 while True:
-    print("\n1. Add job  2. Show jobs  3. Quit")
+    print("\n1. Add job  2. Show jobs  3. Mark applied  4. Quit")
     choice = input("Choose: ")
 
     if choice == "1":
@@ -46,6 +54,10 @@ while True:
     elif choice == "2":
         tracker.show()
     elif choice == "3":
+        job_id = input("Job id: ")
+        tracker.mark_applied(job_id)
+        print("Slay, applied 💅")
+    elif choice == "4":
         break
     else:
-        print("Please choose 1, 2 or 3")
+        print("Please choose 1 to 4")
