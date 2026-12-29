@@ -4,12 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Apply On Time</title>
-  <style>
-    body { font-family: system-ui; background: #fff0f6; max-width: 500px; margin: auto; padding: 16px; }
-    input, button { width: 100%; box-sizing: border-box; padding: 12px; margin: 5px 0; border-radius: 12px; border: 2px solid #222; font-size: 16px; }
-    button { background: #ff4fa3; font-weight: bold; }
-    li { background: white; border: 2px solid #222; border-radius: 12px; padding: 12px; margin: 8px 0; list-style: none; }
+    <style>
+    body { font-family: "Trebuchet MS", system-ui; background: #c6ff3d; color: #141414; max-width: 500px; margin: auto; padding: 20px; }
+    h1 { font-size: 44px; line-height: 1; margin-bottom: 8px; text-transform: uppercase; }
+    p { background: #141414; color: white; display: inline-block; padding: 6px 12px; border-radius: 20px; transform: rotate(-2deg); }
+    input, button { width: 100%; box-sizing: border-box; padding: 14px; margin: 6px 0; border: 3px solid #141414; border-radius: 14px; font: inherit; }
+    button { background: #ff4fa3; font-weight: bold; cursor: pointer; box-shadow: 4px 4px 0 #141414; }
+    button:active { transform: translate(4px, 4px); box-shadow: none; }
     ul { padding: 0; }
+    li { list-style: none; background: white; border: 3px solid #141414; border-radius: 16px; box-shadow: 5px 5px 0 #141414; padding: 16px; margin: 16px 0; font-weight: bold; }
+    li button { background: #8ee7ff; margin-bottom: 0; }
   </style>
 </head>
 <body>
@@ -33,6 +37,18 @@
       for (const job of jobs) {
         const item = document.createElement("li");
         item.textContent = job.company + " | " + (job.deadline || "no deadline") + " | " + job.status;
+                const note = document.createElement("div");
+        note.textContent = job.note;
+        item.appendChild(note);
+                if (job.status === "saved") {
+          const button = document.createElement("button");
+          button.textContent = "Applied ✅";
+          button.onclick = async () => {
+            await fetch("/jobs/" + job.id, { method: "PATCH" });
+            load();
+          };
+          item.appendChild(button);
+        }
         list.appendChild(item);
       }
     }
