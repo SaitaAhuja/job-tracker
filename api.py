@@ -2,7 +2,7 @@ from datetime import date
 from fastapi.responses import FileResponse
 from fastapi import FastAPI
 from pydantic import BaseModel
-
+from roasts import get_reminder
 from database import JobTracker
 
 app = FastAPI()
@@ -20,7 +20,20 @@ def home():
 
 @app.get("/jobs")
 def list_jobs():
-    return tracker.get_all()
+    jobs = tracker.get_all()
+    for job in jobs:
+        job["note"] = ""
+        if job["status"] != "saved":
+            continue
+        if job["deadline"]:
+            try:
+                days_left = (date.fromisoformat(job["deadline"]) - date.today()).days
+                job["note"] = get_reminder(job["company"], days_left)
+            except ValueError:
+                job["note"] = "Date samajh nahi aayi 🤨"
+        else:
+            job["note"] = "Abhi tak pending hai 👀"
+    return jobs
 
 
 @app.post("/jobs")

@@ -37,6 +37,9 @@
       for (const job of jobs) {
         const item = document.createElement("li");
         item.textContent = job.company + " | " + (job.deadline || "no deadline") + " | " + job.status;
+                const note = document.createElement("div");
+        note.textContent = job.note;
+        item.appendChild(note);
                 if (job.status === "saved") {
           const button = document.createElement("button");
           button.textContent = "Applied ✅";
