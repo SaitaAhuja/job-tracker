@@ -33,6 +33,15 @@
       for (const job of jobs) {
         const item = document.createElement("li");
         item.textContent = job.company + " | " + (job.deadline || "no deadline") + " | " + job.status;
+                if (job.status === "saved") {
+          const button = document.createElement("button");
+          button.textContent = "Applied ✅";
+          button.onclick = async () => {
+            await fetch("/jobs/" + job.id, { method: "PATCH" });
+            load();
+          };
+          item.appendChild(button);
+        }
         list.appendChild(item);
       }
     }

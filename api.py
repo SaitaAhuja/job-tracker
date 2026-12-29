@@ -30,3 +30,8 @@ def add_job(post: NewPost):
         deadline = post.deadline.isoformat()
     tracker.add(post.title, "post", post.link, deadline)
     return {"message": "Saved ✨"}
+
+@app.patch("/jobs/{job_id}")
+def apply_job(job_id: int):
+    tracker.mark_applied(job_id)
+    return {"message": "Slay 💅"}
