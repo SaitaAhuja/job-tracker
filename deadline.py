@@ -19,9 +19,3 @@ def find_deadline(text):
         return None
     return found.date().isoformat()
 
-
-print(find_deadline("Hiring interns! Apply by 15th January 2027."))
-print(find_deadline("Last date to apply: 3 Feb 2027"))
-print(find_deadline("We are hiring!"))
-
-print(find_deadline("Meetup on 20 March 2027, don't forget"))

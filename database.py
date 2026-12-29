@@ -1,9 +1,10 @@
 import sqlite3
 from datetime import date
 
+from deadline import find_deadline
 from roasts import get_reminder
 
-import sqlite3
+
 class JobTracker:
     def __init__(self, db_file="jobs.db"):
         self.connection = sqlite3.connect(db_file)
@@ -18,7 +19,6 @@ class JobTracker:
             )
         """)
         self.connection.commit()
-
 
     def add(self, company, role, link, deadline):
         self.connection.execute(
@@ -46,16 +46,31 @@ class JobTracker:
             "SELECT company, deadline FROM jobs WHERE status = 'saved'"
         )
         for company, deadline in rows:
+            if not deadline:
+                print(f"{company}: still pending 👀")
+                continue
             try:
                 days_left = (date.fromisoformat(deadline) - date.today()).days
                 print(get_reminder(company, days_left))
             except ValueError:
                 print(f"{company}: date samajh nahi aayi 🤨")
 
+
+def read_post():
+    print("Paste the post. Then type END on a new line.")
+    lines = []
+    while True:
+        line = input()
+        if line.strip() == "END":
+            break
+        lines.append(line)
+    return "\n".join(lines)
+
+
 tracker = JobTracker()
 
 while True:
-    print("\n1. Add  2. Show  3. Applied  4. Roast me  5. Quit")
+    print("\n1. Add  2. Show  3. Applied  4. Roast me  5. Quit  6. Paste")
     choice = input("Choose: ")
 
     if choice == "1":
@@ -75,5 +90,18 @@ while True:
         tracker.remind()
     elif choice == "5":
         break
+    elif choice == "6":
+        text = read_post()
+        deadline = find_deadline(text)
+        if deadline:
+            answer = input(f"Deadline {deadline}. Correct? (y/n): ")
+            if answer.lower() != "y":
+                deadline = None
+        if deadline is None:
+            deadline = input("Deadline YYYY-MM-DD (Enter to skip): ")
+        title = input("Short title: ")
+        link = input("Link (Enter to skip): ")
+        tracker.add(title, "post", link, deadline)
+        print("Saved ✨")
     else:
-        print("Please choose 1 to 5")
+        print("Please choose 1 to 6")
