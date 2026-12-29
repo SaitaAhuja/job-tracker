@@ -15,7 +15,8 @@ class JobTracker:
                 role TEXT NOT NULL,
                 link TEXT,
                 deadline TEXT,
-                status TEXT DEFAULT 'saved'
+                status TEXT DEFAULT 'saved',
+                remind_every INTEGER DEFAULT 3
             )
         """)
         self.connection.commit()
@@ -29,15 +30,21 @@ class JobTracker:
 
     def show(self):
         rows = self.connection.execute(
-            "SELECT id, company, role, link, deadline, status FROM jobs"
+            "SELECT id, company, role, link, deadline, status, remind_every FROM jobs"
         )
         for row in rows:
-            print(row[0], row[1], row[2], row[3], row[4], row[5])
+            print(row[0], row[1], row[2], row[3], row[4], row[5], f"every {row[6]} day(s)")
 
     def mark_applied(self, job_id):
         self.connection.execute(
             "UPDATE jobs SET status = 'applied' WHERE id = ?",
             (job_id,),
+        )
+        self.connection.commit()
+    def set_timer(self, job_id, days):
+        self.connection.execute(
+            "UPDATE jobs SET remind_every = ? WHERE id = ?",
+            (days, job_id),
         )
         self.connection.commit()
 
@@ -70,7 +77,7 @@ def read_post():
 tracker = JobTracker()
 
 while True:
-    print("\n1. Add  2. Show  3. Applied  4. Roast me  5. Quit  6. Paste")
+    print("\n1. Add  2. Show  3. Applied  4. Roast me  5. Quit  6. Paste  7. Timer")
     choice = input("Choose: ")
 
     if choice == "1":
@@ -103,5 +110,11 @@ while True:
         link = input("Link (Enter to skip): ")
         tracker.add(title, "post", link, deadline)
         print("Saved ✨")
-    else:
-        print("Please choose 1 to 6")
+    elif choice == "7":
+        job_id = input("Job id: ")
+        days = input("Remind every how many days? ")
+        if days.isdecimal() and int(days) > 0:
+            tracker.set_timer(job_id, int(days))
+            print("Timer updated ⏰")
+        else:
+            print("Enter a number, 1 or more")
